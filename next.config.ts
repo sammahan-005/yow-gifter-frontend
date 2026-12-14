@@ -16,6 +16,12 @@ const nextConfig: NextConfig = {
     remotePatterns: [
       {
         protocol: "https",
+        hostname: "yow-gifter-backend-new.onrender.com",
+        port: "",
+        pathname: "/**",
+      },
+      {
+        protocol: "https",
         hostname: "yow-gifter-backend-production.up.railway.app",
         port: "",
         pathname: "/**",
