@@ -245,11 +245,19 @@ export default function DonationDetailClient({
                       : "You are the donor of this item"}
                   </span>
                   <p className="text-xs text-[#5A615E] dark:text-[#A1ABA6] leading-relaxed">
-                    {donation.status === "RESERVED"
-                      ? "Un bénéficiaire prioritaire attend votre réponse dans la messagerie pour fixer le rendez-vous."
-                      : totalQueue === 0
-                        ? "Votre annonce est visible dans le catalogue. Dès qu'une personne la demandera, une conversation privée sera créée automatiquement."
-                        : `${totalQueue} personne(s) dans la file d'attente.`}
+                    {donation.status === "GIVEN"
+                      ? lang === "fr"
+                        ? "Cet objet a été remis à son bénéficiaire. Le don est clôturé."
+                        : "This item has been handed over to its recipient. The donation is closed."
+                      : donation.status === "SUSPENDED"
+                        ? lang === "fr"
+                          ? "Cette annonce est actuellement suspendue."
+                          : "This listing is currently suspended."
+                        : donation.status === "RESERVED"
+                          ? "Un bénéficiaire prioritaire attend votre réponse dans la messagerie pour fixer le rendez-vous."
+                          : totalQueue === 0
+                            ? "Votre annonce est visible dans le catalogue. Dès qu'une personne la demandera, une conversation privée sera créée automatiquement."
+                            : `${totalQueue} personne(s) dans la file d'attente.`}
                   </p>
                   {donation.status === "RESERVED" && (
                     <Link
@@ -260,6 +268,27 @@ export default function DonationDetailClient({
                       <span>Ouvrir la conversation avec le bénéficiaire</span>
                     </Link>
                   )}
+                </div>
+              ) : donation.status === "GIVEN" || donation.status === "SUSPENDED" ? (
+                <div className="pt-5 border-t border-[#E5E7E6] dark:border-[#262F2B] space-y-2">
+                  <span className="inline-flex items-center px-2.5 py-1 rounded-[10px] bg-[#F2F3F2] dark:bg-[#1B221F] text-[#5A615E] dark:text-[#A1ABA6] text-xs font-semibold">
+                    {donation.status === "GIVEN"
+                      ? lang === "fr"
+                        ? "Objet déjà donné"
+                        : "Item already given"
+                      : lang === "fr"
+                        ? "Annonce suspendue"
+                        : "Listing suspended"}
+                  </span>
+                  <p className="text-xs text-[#5A615E] dark:text-[#A1ABA6] leading-relaxed">
+                    {donation.status === "GIVEN"
+                      ? lang === "fr"
+                        ? "Cet objet a déjà trouvé preneur. Il n'est plus possible de le demander ou d'ouvrir une discussion."
+                        : "This item has already been given away. It is no longer available for requests or discussion."
+                      : lang === "fr"
+                        ? "Cette annonce n'est plus disponible."
+                        : "This listing is no longer available."}
+                  </p>
                 </div>
               ) : (
                 <FifoQueueSection

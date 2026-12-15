@@ -95,6 +95,7 @@ export default function ConversationView({
       newMessage={newMessage}
       onChangeMessage={setNewMessage}
       onSendMessage={handleSend}
+      isClosed={conversation.status === "CONCLUDED"}
     />
   );
 }

@@ -17,6 +17,7 @@ interface ChatWindowProps {
   onChangeMessage: (val: string) => void;
   onSendMessage: (e: React.FormEvent) => void;
   dateLabel?: string;
+  isClosed?: boolean;
 }
 
 export default function ChatWindow({
@@ -29,6 +30,7 @@ export default function ChatWindow({
   onChangeMessage,
   onSendMessage,
   dateLabel = "Aujourd'hui",
+  isClosed = false,
 }: ChatWindowProps) {
   const bottomRef = useRef<HTMLDivElement>(null);
 
@@ -71,14 +73,20 @@ export default function ChatWindow({
         <div ref={bottomRef} />
       </div>
 
-      {pinned}
+      {!isClosed && pinned}
 
-      <MessageInput
-        value={newMessage}
-        onChange={onChangeMessage}
-        onSubmit={onSendMessage}
-        placeholder="Écrire un message"
-      />
+      {isClosed ? (
+        <div className="px-4 py-3.5 border-t border-[#E5E7E6] dark:border-[#262F2B] bg-[#FFFFFF] dark:bg-[#141917] text-center text-xs text-[#5A615E] dark:text-[#A1ABA6]">
+          Cet objet a été donné. La conversation est clôturée.
+        </div>
+      ) : (
+        <MessageInput
+          value={newMessage}
+          onChange={onChangeMessage}
+          onSubmit={onSendMessage}
+          placeholder="Écrire un message"
+        />
+      )}
     </div>
   );
 }

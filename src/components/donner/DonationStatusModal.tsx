@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { Loader2, CheckCircle2, Image as ImageIcon, Database } from "lucide-react";
+import { Loader2, CheckCircle2 } from "lucide-react";
 
 interface DonationStatusModalProps {
   isOpen: boolean;
@@ -17,26 +17,12 @@ export default function DonationStatusModal({ isOpen, status, onClose }: Donatio
       <div className="w-full max-w-sm overflow-hidden rounded-[20px] border border-[#E5E7E6] dark:border-[#262F2B] bg-[#FFFFFF] dark:bg-[#141917] shadow-2xl">
         {status === "loading" ? (
           <div className="flex flex-col items-center p-8 text-center">
-            <div className="relative mb-5 flex h-16 w-16 items-center justify-center">
+            <div className="relative mb-4 flex h-16 w-16 items-center justify-center">
               <Loader2 className="h-9 w-9 animate-spin text-[#0A5C46] dark:text-[#10B981]" />
             </div>
             <h3 className="font-heading text-lg font-bold text-[#111312] dark:text-[#F1F4F2]">
               Publication en cours...
             </h3>
-            <p className="mt-2 text-xs text-[#5A615E] dark:text-[#A1ABA6]">
-              Nous optimisons vos photos et enregistrons votre don.
-            </p>
-
-            <div className="mt-5 w-full space-y-2.5 rounded-[12px] bg-[#FAFAFA] dark:bg-[#1B221F] p-3.5 text-xs font-medium text-[#5A615E] dark:text-[#A1ABA6]">
-              <div className="flex items-center gap-2">
-                <ImageIcon className="h-4 w-4 text-[#0A5C46] dark:text-[#10B981]" />
-                <span>Compression des images...</span>
-              </div>
-              <div className="flex items-center gap-2">
-                <Database className="h-4 w-4 text-[#0A5C46] dark:text-[#10B981]" />
-                <span>Sauvegarde sur le serveur...</span>
-              </div>
-            </div>
           </div>
         ) : (
           <div className="flex flex-col items-center p-8 text-center">
