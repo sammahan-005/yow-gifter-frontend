@@ -42,19 +42,36 @@ export function parseLocation(cityStr?: string | null, neighborhoodStr?: string 
 
 let pendingMe: { token: string | null; promise: Promise<UserProfile> } | null = null;
 
+function persistSession(data: AuthResponse) {
+  if (typeof window !== "undefined") {
+    localStorage.setItem("yg_jwt", data.token);
+    localStorage.setItem("yg_authenticated", "true");
+    localStorage.setItem(
+      "yg_username",
+      data.user.firstName
+        ? `${data.user.firstName} ${data.user.lastName ? data.user.lastName[0] + "." : ""}`
+        : data.user.username
+    );
+    localStorage.setItem("yg_user_email", data.user.email);
+  }
+}
+
 export const authService = {
   async login(identifier: string, password: string): Promise<AuthResponse> {
     const data = await apiRequest<AuthResponse>("/auth/login", {
       method: "POST",
       body: JSON.stringify({ email: identifier, password }),
     });
+    persistSession(data);
+    return data;
+  },
 
-    if (typeof window !== "undefined") {
-      localStorage.setItem("yg_jwt", data.token);
-      localStorage.setItem("yg_authenticated", "true");
-      localStorage.setItem("yg_username", data.user.firstName ? `${data.user.firstName} ${data.user.lastName ? data.user.lastName[0] + "." : ""}` : data.user.username);
-      localStorage.setItem("yg_user_email", data.user.email);
-    }
+  async loginWithGoogle(idToken: string): Promise<AuthResponse> {
+    const data = await apiRequest<AuthResponse>("/auth/google", {
+      method: "POST",
+      body: JSON.stringify({ idToken }),
+    });
+    persistSession(data);
     return data;
   },
 
@@ -73,13 +90,7 @@ export const authService = {
       method: "POST",
       body: JSON.stringify(formData),
     });
-
-    if (typeof window !== "undefined") {
-      localStorage.setItem("yg_jwt", data.token);
-      localStorage.setItem("yg_authenticated", "true");
-      localStorage.setItem("yg_username", data.user.firstName ? `${data.user.firstName} ${data.user.lastName ? data.user.lastName[0] + "." : ""}` : data.user.username);
-      localStorage.setItem("yg_user_email", data.user.email);
-    }
+    persistSession(data);
     return data;
   },
 
