@@ -40,9 +40,11 @@ export default function SocialButtons() {
   const router = useRouter();
   const { lang } = useUiPreferences();
   const googleContainerRef = useRef<HTMLDivElement | null>(null);
+  const renderedWidthRef = useRef<number>(0);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [gsiReady, setGsiReady] = useState(false);
+  const [gsiError, setGsiError] = useState(false);
 
   const handleGoogleCredential = useCallback(
     async (response: GoogleCredentialResponse) => {
@@ -78,47 +80,95 @@ export default function SocialButtons() {
   useEffect(() => {
     if (!GOOGLE_CLIENT_ID) return;
 
-    const initGsi = () => {
+    let initialized = false;
+
+    const renderGoogleButton = () => {
       const idApi = window.google?.accounts?.id;
-      if (!idApi || !googleContainerRef.current) return;
+      const container = googleContainerRef.current;
+      if (!idApi || !container) return;
 
-      idApi.initialize({
-        client_id: GOOGLE_CLIENT_ID,
-        callback: handleGoogleCredential,
-      });
+      if (!initialized) {
+        idApi.initialize({
+          client_id: GOOGLE_CLIENT_ID,
+          callback: handleGoogleCredential,
+        });
+        initialized = true;
+      }
 
-      googleContainerRef.current.innerHTML = "";
-      idApi.renderButton(googleContainerRef.current, {
+      const targetWidth = Math.min(
+        400,
+        Math.max(200, Math.round(container.clientWidth || 360))
+      );
+      if (
+        Math.abs(targetWidth - renderedWidthRef.current) < 4 &&
+        container.childElementCount > 0
+      ) {
+        return;
+      }
+
+      renderedWidthRef.current = targetWidth;
+      container.innerHTML = "";
+      idApi.renderButton(container, {
         type: "standard",
         theme: "outline",
         size: "large",
-        width: 240,
+        width: targetWidth,
       });
+      setGsiError(false);
       setGsiReady(true);
     };
 
+    const handleScriptError = () => {
+      setGsiError(true);
+      setGsiReady(false);
+    };
+
+    const container = googleContainerRef.current;
+    const resizeObserver =
+      typeof ResizeObserver !== "undefined" && container
+        ? new ResizeObserver(() => {
+            if (window.google?.accounts?.id) {
+              renderGoogleButton();
+            }
+          })
+        : null;
+
+    if (resizeObserver && container) {
+      resizeObserver.observe(container);
+    }
+
     if (window.google?.accounts?.id) {
-      initGsi();
-      return;
+      renderGoogleButton();
+      return () => {
+        resizeObserver?.disconnect();
+      };
     }
 
     const existingScript = document.querySelector<HTMLScriptElement>(
       'script[src="https://accounts.google.com/gsi/client"]'
     );
     if (existingScript) {
-      existingScript.addEventListener("load", initGsi);
-      return () => existingScript.removeEventListener("load", initGsi);
+      existingScript.addEventListener("load", renderGoogleButton);
+      existingScript.addEventListener("error", handleScriptError);
+      return () => {
+        existingScript.removeEventListener("load", renderGoogleButton);
+        existingScript.removeEventListener("error", handleScriptError);
+        resizeObserver?.disconnect();
+      };
     }
 
     const script = document.createElement("script");
     script.src = "https://accounts.google.com/gsi/client";
     script.async = true;
     script.defer = true;
-    script.onload = initGsi;
+    script.onload = renderGoogleButton;
+    script.onerror = handleScriptError;
     document.head.appendChild(script);
 
     return () => {
       script.onload = null;
+      script.onerror = null;
+      resizeObserver?.disconnect();
     };
   }, [handleGoogleCredential]);
 
@@ -131,7 +181,17 @@ export default function SocialButtons() {
       );
       return;
     }
-    window.google?.accounts?.id?.prompt();
+
+    if (gsiError || !window.google?.accounts?.id) {
+      setError(
+        lang === "fr"
+          ? "Impossible de charger la connexion Google (vérifiez votre connexion ou désactivez votre bloqueur de publicités)."
+          : "Unable to load Google sign-in (check your connection or disable any ad blocker)."
+      );
+      return;
+    }
+
+    window.google.accounts.id.prompt();
   };
 
   return (
@@ -185,8 +245,8 @@ export default function SocialButtons() {
           <div
             ref={googleContainerRef}
             aria-hidden={!gsiReady}
-            className={`absolute inset-0 overflow-hidden rounded-[12px] opacity-0 ${
-              loading ? "pointer-events-none" : ""
+            className={`absolute inset-0 flex items-center justify-center overflow-hidden rounded-[12px] opacity-0 ${
+              !gsiReady || loading ? "pointer-events-none" : ""
             }`}
           />
         )}

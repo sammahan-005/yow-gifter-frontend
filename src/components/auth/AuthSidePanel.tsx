@@ -14,8 +14,16 @@ export default function AuthSidePanel() {
 
   const items =
     lang === "fr"
-      ? ["100% gratuit · 0 FCFA", "File équitable (FIFO)", "Vie privée protégée"]
-      : ["100% free · 0 FCFA", "Fair queue (FIFO)", "Privacy protected"];
+      ? [
+          "Toujours gratuit, du début à la fin",
+          "Chacun a sa chance, dans l'ordre des demandes",
+          "Vos informations personnelles restent bien gardées",
+        ]
+      : [
+          "Always free, from start to finish",
+          "Everyone gets a fair turn, first come first served",
+          "Your personal details stay safe and private",
+        ];
 
   return (
     <div className="hidden lg:flex lg:col-span-6">
@@ -53,13 +61,13 @@ export default function AuthSidePanel() {
           <div className="space-y-3">
             <h2 className="font-heading text-3xl xl:text-4xl font-bold leading-tight text-white">
               {lang === "fr"
-                ? "Donnez une seconde vie à vos objets."
-                : "Give your items a second life."}
+                ? "Ce qui ne vous sert plus peut faire un heureux."
+                : "What you no longer use can make someone's day."}
             </h2>
             <p className="text-sm text-[#A1ABA6] leading-relaxed max-w-md">
               {lang === "fr"
-                ? "Entraide de proximité entre voisins, 100% gratuite et sans intermédiaire."
-                : "Local mutual aid between neighbors, 100% free with no middlemen."}
+                ? "Entre voisins, on s'entraide librement : pas d'argent en jeu, juste de la générosité près de chez vous."
+                : "Neighbors helping neighbors freely — no money involved, just kindness close to home."}
             </p>
           </div>
 
