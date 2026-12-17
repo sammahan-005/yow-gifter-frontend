@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import L from "leaflet";
 import "leaflet/dist/leaflet.css";
-import { LocateFixed, MapPin, Search, X } from "lucide-react";
+import { Layers, LocateFixed, MapPin, Search, X } from "lucide-react";
 
 export interface PickedLocation {
   latitude: number;
@@ -41,6 +41,10 @@ export default function LocationPickerModal({
   const mapContainerRef = useRef<HTMLDivElement | null>(null);
   const mapRef = useRef<L.Map | null>(null);
   const markerRef = useRef<L.Marker | null>(null);
+  const streetLayerRef = useRef<L.TileLayer | null>(null);
+  const satelliteLayerRef = useRef<L.TileLayer | null>(null);
+
+  const [mapMode, setMapMode] = useState<"street" | "satellite">("street");
 
   const hasInitial =
     typeof initialLatitude === "number" &&
@@ -108,10 +112,21 @@ export default function LocationPickerModal({
       zoomControl: true,
     });
 
-    L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+    const streetLayer = L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
       attribution: "&copy; OpenStreetMap",
       maxZoom: 19,
-    }).addTo(map);
+    });
+    const satelliteLayer = L.tileLayer(
+      "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}",
+      {
+        attribution: "&copy; Esri",
+        maxZoom: 19,
+      }
+    );
+
+    streetLayer.addTo(map);
+    streetLayerRef.current = streetLayer;
+    satelliteLayerRef.current = satelliteLayer;
 
     if (hasInitial) {
       markerRef.current = L.marker(startCenter, { icon: PIN_ICON }).addTo(map);
@@ -130,9 +145,26 @@ export default function LocationPickerModal({
       map.remove();
       mapRef.current = null;
       markerRef.current = null;
+      streetLayerRef.current = null;
+      satelliteLayerRef.current = null;
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
+  useEffect(() => {
+    const map = mapRef.current;
+    const street = streetLayerRef.current;
+    const satellite = satelliteLayerRef.current;
+    if (!map || !street || !satellite) return;
+
+    if (mapMode === "satellite") {
+      if (map.hasLayer(street)) map.removeLayer(street);
+      if (!map.hasLayer(satellite)) satellite.addTo(map);
+    } else {
+      if (map.hasLayer(satellite)) map.removeLayer(satellite);
+      if (!map.hasLayer(street)) street.addTo(map);
+    }
+  }, [mapMode]);
 
   const handleSearch = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -244,7 +276,34 @@ export default function LocationPickerModal({
           )}
         </div>
 
-        <div ref={mapContainerRef} className="h-72 sm:h-80 w-full bg-[#F2F3F2] dark:bg-[#1B221F]" />
+        <div className="relative h-72 sm:h-80 w-full bg-[#F2F3F2] dark:bg-[#1B221F]">
+          <div ref={mapContainerRef} className="h-full w-full" />
+          <div className="absolute right-3 top-3 z-[400] inline-flex rounded-[10px] border border-[#E5E7E6] dark:border-[#262F2B] bg-[#FFFFFF]/95 dark:bg-[#141917]/95 p-0.5 shadow-md backdrop-blur-sm">
+            <button
+              type="button"
+              onClick={() => setMapMode("street")}
+              className={`inline-flex items-center gap-1 rounded-[8px] px-2.5 py-1 text-[11px] font-semibold transition-colors cursor-pointer ${
+                mapMode === "street"
+                  ? "bg-[#0A5C46] text-white dark:bg-[#10B981] dark:text-[#07241B]"
+                  : "text-[#5A615E] dark:text-[#A1ABA6] hover:text-[#111312] dark:hover:text-[#F1F4F2]"
+              }`}
+            >
+              Plan
+            </button>
+            <button
+              type="button"
+              onClick={() => setMapMode("satellite")}
+              className={`inline-flex items-center gap-1 rounded-[8px] px-2.5 py-1 text-[11px] font-semibold transition-colors cursor-pointer ${
+                mapMode === "satellite"
+                  ? "bg-[#0A5C46] text-white dark:bg-[#10B981] dark:text-[#07241B]"
+                  : "text-[#5A615E] dark:text-[#A1ABA6] hover:text-[#111312] dark:hover:text-[#F1F4F2]"
+              }`}
+            >
+              <Layers className="h-3 w-3" />
+              Satellite
+            </button>
+          </div>
+        </div>
 
         <div className="flex items-center justify-between gap-3 border-t border-[#E5E7E6] dark:border-[#262F2B] px-5 py-3.5">
           <span className="truncate text-xs text-[#5A615E] dark:text-[#A1ABA6]">
