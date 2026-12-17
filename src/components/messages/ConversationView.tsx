@@ -17,7 +17,12 @@ interface ConversationViewProps {
   currentUserId: string;
   onBack: () => void;
   onAddMessage: (msg: ChatMessage) => void;
-  onSaveAppointment: (scheduledAtIso: string, location: string) => Promise<void>;
+  onSaveAppointment: (
+    scheduledAtIso: string,
+    location: string,
+    latitude?: number | null,
+    longitude?: number | null
+  ) => Promise<void>;
 }
 
 export default function ConversationView({
@@ -46,8 +51,13 @@ export default function ConversationView({
     setNewMessage("");
   };
 
-  const handleSave = async (scheduledAtIso: string, location: string) => {
-    await onSaveAppointment(scheduledAtIso, location);
+  const handleSave = async (
+    scheduledAtIso: string,
+    location: string,
+    latitude?: number | null,
+    longitude?: number | null
+  ) => {
+    await onSaveAppointment(scheduledAtIso, location, latitude, longitude);
     const sysMsg: ChatMessage = {
       id: `msg-${Date.now()}`,
       senderId: "system",

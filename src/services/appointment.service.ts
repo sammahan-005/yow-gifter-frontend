@@ -22,6 +22,8 @@ export interface AppointmentItem {
   donationStatus: string;
   scheduledAt: string;
   location: string;
+  latitude?: number | null;
+  longitude?: number | null;
   status: AppointmentStatus;
   role: AppointmentRole;
   counterpart: AppointmentCounterpart;
@@ -38,13 +40,20 @@ export const appointmentService = {
   async schedule(
     conversationId: number | string,
     scheduledAt: string,
-    location: string
+    location: string,
+    latitude?: number | null,
+    longitude?: number | null
   ): Promise<AppointmentItem> {
     return apiRequest<AppointmentItem>(
       `/conversations/${conversationId}/appointment`,
       {
         method: "PUT",
-        body: JSON.stringify({ scheduledAt, location }),
+        body: JSON.stringify({
+          scheduledAt,
+          location,
+          latitude: latitude ?? null,
+          longitude: longitude ?? null,
+        }),
       }
     );
   },

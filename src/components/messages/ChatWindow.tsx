@@ -54,8 +54,11 @@ export default function ChatWindow({
           }
 
           const previous = messages[index - 1];
+          const next = messages[index + 1];
           const isFirstOfGroup =
             !previous || previous.isSystem || previous.senderId !== msg.senderId;
+          const isLastOfGroup =
+            !next || next.isSystem || next.senderId !== msg.senderId;
 
           return (
             <MessageBubble
@@ -64,6 +67,7 @@ export default function ChatWindow({
               timestamp={msg.timestamp}
               isMe={msg.senderId === currentUserId}
               isFirstOfGroup={!!isFirstOfGroup}
+              isLastOfGroup={!!isLastOfGroup}
               isRead={msg.isRead}
               isDelivered={msg.isDelivered}
             />
@@ -72,6 +76,25 @@ export default function ChatWindow({
 
         <div ref={bottomRef} />
       </div>
+
+      {!isClosed && messages.length === 0 && (
+        <div className="px-3 sm:px-4 py-2 bg-[#FAFAFA] dark:bg-[#0B0E0D] flex flex-wrap gap-1.5 shrink-0">
+          {[
+            "Bonjour, quand êtes-vous disponible ?",
+            "On peut se voir demain ?",
+            "Quel lieu vous arrange ?",
+          ].map((suggestion) => (
+            <button
+              key={suggestion}
+              type="button"
+              onClick={() => onChangeMessage(suggestion)}
+              className="rounded-full border border-[#E5E7E6] dark:border-[#262F2B] bg-[#FFFFFF] dark:bg-[#141917] px-3 py-1 text-xs text-[#5A615E] dark:text-[#A1ABA6] hover:border-[#0A5C46] dark:hover:border-[#10B981] hover:text-[#0A5C46] dark:hover:text-[#10B981] transition-colors cursor-pointer"
+            >
+              {suggestion}
+            </button>
+          ))}
+        </div>
+      )}
 
       {!isClosed && pinned}
 

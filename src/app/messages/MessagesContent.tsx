@@ -145,10 +145,22 @@ export default function MessagesContent() {
     }
   };
 
-  const handleSaveAppointment = async (conversationId: string, scheduledAtIso: string, location: string) => {
+  const handleSaveAppointment = async (
+    conversationId: string,
+    scheduledAtIso: string,
+    location: string,
+    latitude?: number | null,
+    longitude?: number | null
+  ) => {
     setActionError(null);
     try {
-      const saved = await appointmentService.schedule(conversationId, scheduledAtIso, location);
+      const saved = await appointmentService.schedule(
+        conversationId,
+        scheduledAtIso,
+        location,
+        latitude,
+        longitude
+      );
       setAppointmentsByConv((prev) => ({ ...prev, [conversationId]: saved }));
     } catch (err: unknown) {
       const msg = err instanceof Error ? err.message : "Impossible d'enregistrer le rendez-vous.";
@@ -177,7 +189,13 @@ export default function MessagesContent() {
                 ))}
               </div>
             ) : (
-              <ConversationList conversations={conversations} currentUserId={currentUserId} selectedId={selectedId} onSelect={handleSelect} />
+              <ConversationList
+                conversations={conversations}
+                currentUserId={currentUserId}
+                selectedId={selectedId}
+                appointmentConvIds={new Set(Object.keys(appointmentsByConv))}
+                onSelect={handleSelect}
+              />
             )}
           </div>
 
@@ -191,7 +209,9 @@ export default function MessagesContent() {
                 currentUserId={currentUserId}
                 onBack={() => setSelectedId(null)}
                 onAddMessage={(msg) => handleAddMessage(selected.id, msg)}
-                onSaveAppointment={(iso, loc) => handleSaveAppointment(selected.id, iso, loc)}
+                onSaveAppointment={(iso, loc, lat, lng) =>
+                  handleSaveAppointment(selected.id, iso, loc, lat, lng)
+                }
               />
             ) : closedNotice ? (
               <EmptyState icon={<CheckCircle2 className="w-6 h-6 text-[#0A5C46] dark:text-[#10B981]" />} title="Don remis avec succès" description="La conversation est clôturée." actionLabel="Retour aux conversations" onAction={() => setClosedNotice(false)} secondaryLabel="Explorer les dons" secondaryHref="/explorer" />

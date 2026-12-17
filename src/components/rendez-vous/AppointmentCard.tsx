@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { Calendar, MapPin, MessageSquare, QrCode, ScanLine } from "lucide-react";
+import { Calendar, ExternalLink, MapPin, MessageSquare, QrCode, ScanLine } from "lucide-react";
 import { formatImageUrl } from "@/services/donation.service";
 import { appointmentService, type AppointmentItem } from "@/services/appointment.service";
 import { useUiPreferences } from "@/providers";
@@ -59,6 +59,24 @@ export default function AppointmentCard({ appointment, onUpdated }: AppointmentC
                 <MapPin className="h-3 w-3 shrink-0" />
                 <span className="truncate">{appointment.location}</span>
               </span>
+              {appointment.latitude != null && appointment.longitude != null && (
+                <button
+                  type="button"
+                  onClick={(e) => {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    window.open(
+                      `https://www.google.com/maps/search/?api=1&query=${appointment.latitude},${appointment.longitude}`,
+                      "_blank",
+                      "noopener,noreferrer"
+                    );
+                  }}
+                  className="inline-flex shrink-0 items-center gap-0.5 font-semibold text-[#0A5C46] dark:text-[#10B981] hover:underline cursor-pointer"
+                >
+                  <span>{lang === "fr" ? "Itinéraire" : "Directions"}</span>
+                  <ExternalLink className="h-3 w-3" />
+                </button>
+              )}
             </div>
           </div>
         </Link>

@@ -12,6 +12,7 @@ interface ConversationListProps {
   conversations: Conversation[];
   currentUserId: string;
   selectedId: string | null;
+  appointmentConvIds?: Set<string>;
   onSelect: (id: string) => void;
   title?: string;
 }
@@ -20,6 +21,7 @@ export default function ConversationList({
   conversations,
   currentUserId,
   selectedId,
+  appointmentConvIds,
   onSelect,
   title = "Messages",
 }: ConversationListProps) {
@@ -58,6 +60,7 @@ export default function ConversationList({
               conversation={c}
               currentUserId={currentUserId}
               isSelected={c.id === selectedId}
+              hasAppointment={appointmentConvIds?.has(c.id)}
               onSelect={() => onSelect(c.id)}
             />
           ))
